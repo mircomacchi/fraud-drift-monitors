@@ -1,11 +1,11 @@
 # fraud-drift-monitors
 
-**In this simulation, a bank fraud model loses more than half of its detection rate, and four common
-drift monitors raise no new alarm.**
+**Four common drift monitors raise no new alarm when a bank fraud model loses more than half of its
+detection rate, in a simulated failure.**
 
-A bank often learns that an application was a fraud only after some time. Until then, it can only
-watch the data: do the inputs, the scores or the number of alerts look different from before? This
-project measures what those monitors miss.
+A bank often learns that an application was a fraud only after some time. Until then, it can only check
+if the inputs, the scores or the number of alerts are different from before. I wanted to measure what
+these checks miss.
 
 ![Frauds caught and monitor readings](results/monitors.png)
 
@@ -33,21 +33,20 @@ raises no alarm, or if it was already in alarm before the failure. The 120 cases
 simulations, 4 shares and 2 months. They use the same two months of data, so they are not 120
 independent tests.
 
-## What I learned
+## Findings
 
-- **Tighter limits would not help these monitors.** Without any failure, the score distribution and
-  the alert rate already differ from month 5. The simulated frauds get lower scores, which moves both
-  readings back towards normal. The inputs barely change, because frauds are about 1.4% of the
-  applications.
-- **The monitors do work on another problem.** When one field stops arriving, feature PSI raises a new
-  alarm in both months. Recall does not fall in that case, but the model blocks 8-9% of honest
-  customers instead of 5-7%.
-- **Labels help, but not at once.** If the normal recall were known, about 270 labelled frauds would
-  show a fall of 7 to 8 points in month 6. In practice, recall already moved by up to 12 points between
-  past months with no simulated failure. This is why the recall monitor misses every case with a 25%
-  share.
-- **Alert precision has a blind spot.** It also depends on the fraud rate, which is higher in month 7.
-  There, it misses every case with a 25% share.
+- **Tighter limits do not solve the problem.** The score distribution and the alert rate already differ
+  from month 5 without any failure. The simulated frauds get lower scores, and this moves both readings
+  closer to month 5. The inputs change very little, because frauds are about 1.4% of the applications.
+- **Feature PSI works on a different failure.** When one field stops arriving, feature PSI raises a new
+  alarm in both months. In that case recall does not fall, but the model blocks 8-9% of honest customers
+  instead of 5-7%.
+- **A small fall in recall is hard to see, even with labels.** If the normal recall were known,
+  about 270 labelled frauds would show a fall of 7 to 8 points in month 6. In practice, recall already
+  moved by up to 12 points between past months with no simulated failure. This is why the recall monitor
+  misses every case with a 25% share.
+- **Alert precision also depends on the fraud rate.** The fraud rate is higher in month 7, and there the
+  monitor misses every case with a 25% share.
 
 ## Follow-up checks
 
@@ -58,12 +57,12 @@ I added these after a review of the first results, so they are exploratory.
   scores above the 99% quantile of the reference month. Compared with month 5, both miss 120 of 120.
 - If the failure starts in month 7 and the reference is a normal month 6, the mean alert score catches
   34 of 60 failures. With a stricter way to score the past months (leaving out one whole month at a
-  time), it catches only 7 of 60. The signal exists, but the result depends on how the limit is set.
+  time), it catches only 7 of 60. The result therefore depends on how the limit is set.
 
-**What I would do:** follow alert precision as investigations close, and compare the mean alert score
-with the month before. I would also follow a random sample of applications that were not flagged until
-their outcome is known. This is slow and costly, but it is the only check here that can see the frauds
-the model misses.
+In practice, I would follow alert precision as investigations close, and compare the mean alert score
+with the month before. I would also take a random sample of applications that were not flagged, and wait
+for their outcome. This is slow and costly, but alerts alone cannot show the frauds that the model
+misses.
 
 ## Monthly report in SQL
 
@@ -79,8 +78,8 @@ Base.csv -> DuckDB -> model scores -> SQL queries -> monthly report
 
 - The data are synthetic, built from a real bank dataset. The failure is simulated too, and it assumes
   fraudsters who know which features matter. I do not know how often this happens.
-- I chose a failure that changes only frauds. Monitors that watch all applications are weak against it
-  by design. The experiment measures how weak.
+- I chose a failure that changes only frauds. Monitors that look at all applications are expected
+  to be weak against it. The experiment measures how weak they are.
 - The alarm limits come from six past months. With another history, they would change.
 - The alert rate monitor reacts to changes in both directions. Recall and precision react only to falls.
 

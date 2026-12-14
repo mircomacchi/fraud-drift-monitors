@@ -48,7 +48,7 @@ recall drop with 80% power, taking the recall on the control as known.
 The design, the scenarios and the alarm rules did not change. Two things were added after a review
 of the first results:
 
-- *PSI fix.* Features with few distinct values now get one bin per value. Before, a rare value could
-  share a bin with the next one. The experiment was run again and its results are identical.
+- *PSI fix.* Features with few distinct values now get one bin per value. Before the fix, a rare value
+  could share a bin with the next one. The experiment was run again and its results are identical.
 - *Follow-up checks* (`followup.py`): one PSI limit per feature, and two monitors on high scores.
-  They were chosen with the results already known, so they are exploratory.
+  I chose them when the results were already known, so they are exploratory.
