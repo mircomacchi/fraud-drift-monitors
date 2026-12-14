@@ -1,0 +1,12 @@
+# No data in the repository: the dataset has a non-commercial licence
+data/
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+
+# Personal notes
+ESERCIZI_SQL.md
+GUIDA_SQL.md
